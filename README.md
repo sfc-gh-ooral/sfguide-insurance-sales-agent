@@ -94,11 +94,7 @@ Measured on our test account in November 2026. Your costs depend on your pricing
 
 ## Verified query check
 
-Measured on this synthetic data set in November 2026. Treat it as a starting point for your own evaluation, not an accuracy guarantee.
-
-- **Through the agent:** all five suggested questions were answered with `verified_query_used = true`, for both the director and rep roles.
-- **Cortex Analyst against the 10 verified questions:** we ran `evaluate` on the semantic view's YAML. Every verified query executed, and Analyst generated SQL for every question. The tool's automatic LLM judge didn't run in our account (its judge model wasn't available), so we compared the SQL by hand: **9 equivalent, 1 close.** The close one ("dealer areas with unusual tire & wheel claims") used a six-month window shifted one month earlier.
-- **What the evaluation changed:** three AI SQL-generation instructions in the semantic view (a $20K premium floor when ranking dealers by loss ratio, "groups" are `DEALER_GROUP`, and "areas" are 3-digit ZIP), plus logical columns for every primary key, which Cortex Analyst requires.
+In our November 2026 check on this synthetic data, all five suggested questions used a verified query for both roles, and Cortex Analyst's SQL for the 10 verified questions was 9 equivalent and 1 close. The [build guide](BUILD-GUIDE.md#architecture) has the details and what the evaluation changed. Treat it as a starting point for your own evaluation, not an accuracy guarantee.
 
 ## Known limitations
 
@@ -118,23 +114,16 @@ Open this repository in Cortex Code and try:
 - "Add verified queries from my top 20 BI report questions and evaluate the agent against them."
 - "Add a row access policy so each rep only sees their dealers, and test it with the View-as switcher."
 
+For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
+
 ## How it's built
 
-```text
-app/                  Next.js App Router pages and one API route (app/api/[op])
-components/           Shell (nav + View as), charts, UI primitives
-lib/sales-data.ts     Data interface shared by both modes
-lib/mock-source.ts    Sample-data mode: computes screens from data/mock/dataset.json
-lib/snowflake.ts      Live mode: bind-variable queries, DATA_AGENT_RUN, AI_COMPLETE
-lib/verified-queries.ts  The verified-query SQL, extracted from sql/setup.sql
-scripts/generate-data.mjs   Seeded synthetic data generator (CSV + mock JSON)
-scripts/build-hosted-example.mjs  Static export to docs/try/ (npm run build:example)
-sql/setup.sql, sql/cleanup.sql
-data/README.md        Tables, metric definitions, and the planted stories
-docs/                 GitHub Pages guide, screenshots, and the hosted example
-```
+- **Stack:** Next.js App Router with one API route (`app/api/[op]`); live mode uses `snowflake-sdk` with bind variables.
+- **Data layer:** `lib/sales-data.ts` is the interface, with a Sample source (`lib/mock-source.ts` over `data/mock/dataset.json`) and a Live source (`lib/snowflake.ts`).
+- **Snowflake:** monthly views feed `INSURANCE_SALES_SV` and `INSURANCE_SALES_AGENT`; `TERRITORY_POLICY` scopes the rep role.
+- **Synthetic data:** `npm run generate` rebuilds it from a fixed seed; the planted stories are in [`data/README.md`](data/README.md). `npm run build:example` exports the hosted example to `docs/try/`.
 
-The planted stories, such as the Southeast decline and the Georgia GAP severity spike, are documented with their numbers in [`data/README.md`](data/README.md).
+For the architecture, KPI definitions, and how to adapt the pack with Cortex Code, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
 ## License and disclaimer
 
