@@ -35,6 +35,7 @@ flowchart LR
     data --> live[Live: app/api via lib/snowflake.ts, one role per persona]
   end
   mockjson --> sample
+  live --> views
   live --> sv
   live --> agent
   live --> brief
@@ -45,7 +46,7 @@ flowchart LR
 | Stage, file format, `COPY` | Loads the generated CSV files |
 | Views at a monthly grain | Every metric aggregates from one dealer × product × month grid, so totals agree across screens |
 | Row access policy | `TERRITORY_POLICY` on `DEALERS.TERRITORY` limits the rep role to one territory |
-| Semantic view | `INSURANCE_SALES_SV`: metrics, synonyms, AI SQL-generation instructions, and 10 verified queries; the source for every screen's KPIs |
+| Semantic view | `INSURANCE_SALES_SV`: metrics, synonyms, AI SQL-generation instructions, and 10 verified queries; the agent's source, with the same metric formulas the screens compute from the monthly views |
 | Cortex Agent and Cortex Analyst | `INSURANCE_SALES_AGENT` answers "why" questions with a chart, the SQL, and a Verified query badge |
 | `AI_COMPLETE` | Visit prep brief on Dealer detail, from the dealer's numbers |
 | `METRIC_DEFINITIONS` table | The shared definitions behind the "Matches BI report" link |
@@ -56,7 +57,7 @@ flowchart LR
 
 **Loss ratio is a sales view.** It is claims paid in a period over premium written in the same period, not an earned-premium actuarial measure, and it splits into frequency and severity so a rep can see which one moved. Dealers whose volume stops show very high loss ratios from run-off; [data/README.md](data/README.md) explains the effect.
 
-**Verified queries were tuned against the agent.** In our November 2026 check, Cortex Analyst's SQL for the 10 verified questions was 9 equivalent and 1 close by manual comparison, and all five suggested questions used a verified query for both roles. That evaluation added three AI SQL-generation instructions: a $20K premium floor when ranking dealers by loss ratio, "groups" means `DEALER_GROUP`, and "areas" means 3-digit ZIP.
+**Verified queries were tuned against the agent.** In our November 2026 check, Cortex Analyst's SQL for the 10 verified questions was 9 equivalent and 1 close by manual comparison (the automatic LLM judge didn't run; the close one, tire & wheel claims by area, used a six-month window shifted one month earlier), and all five suggested questions used a verified query for both roles. That evaluation added three AI SQL-generation instructions: a $20K premium floor when ranking dealers by loss ratio, "groups" means `DEALER_GROUP`, and "areas" means 3-digit ZIP. It also added logical columns for every primary key, which Cortex Analyst requires.
 
 ## KPIs
 
@@ -70,7 +71,7 @@ flowchart LR
 | Claim severity | Paid amount per paid claim | `SUM(paid_amount) / NULLIF(SUM(claim_count), 0)` | `INSURANCE_SALES_SV` (`perf`) | Dealer detail | Georgia GAP $4,383 to $7,704 (story 2) |
 | Market share | Our contracts over total market units for the same state, product, and month | `SUM(our_unit_count) / NULLIF(SUM(market_unit_count), 0)` | `INSURANCE_SALES_SV` (`share`) | Territory overview, Ask the agent | Texas VSC 23.2% to 20.8% |
 
-Dashes mean the value isn't a planted story; read it in the app. Sample and Live numbers match because both come from the same seeded generator, as [data/README.md](data/README.md) explains.
+Dashes mean the value isn't a planted story; read it in the app. Source names the semantic view table; the screens apply the same formula to `DEALER_PRODUCT_MONTHLY` and `MARKET_SHARE_MONTHLY`. Sample and Live numbers match because both come from the same seeded generator, as [data/README.md](data/README.md) explains.
 
 ## Build it with CoCo
 
@@ -94,7 +95,7 @@ Open the cloned repository in Cortex Code and work through these phases. Each en
 |---|---|---|---|
 | `DEALERS.DEALER_ID`, `DEALER_NAME`, `DEALER_GROUP` | Selling dealer and its group | | Group drives the explorer filter |
 | `DEALERS.STATE`, `ZIP`, `REGION`, `TERRITORY`, `REP_ID` | Geography and coverage | | `TERRITORY` is the row access policy column |
-| `PRODUCTS.PRODUCT_CODE`, `PRODUCT_NAME`, `EXPECTED_LOSS_RATIO` | Product catalog | | Expected loss ratio is the benchmark in briefs |
+| `PRODUCTS.PRODUCT_CODE`, `PRODUCT_NAME`, `EXPECTED_LOSS_RATIO` | Product catalog | | Expected loss ratio is the benchmark in the loss-ratio-by-product verified query |
 | `CONTRACTS_SOLD.CONTRACT_ID`, `DEALER_ID`, `PRODUCT_CODE`, `SALE_DATE`, `PREMIUM` | Contracts written | | Written premium and contracts sold |
 | `CONTRACTS_SOLD.FINANCED_FLAG`, `VEHICLE_CONDITION` | Financed `'Y'`, new or used | | Financed flag is the attach-rate numerator |
 | `CLAIMS.CONTRACT_ID`, `PAID_DATE`, `PAID_AMOUNT`, `CAUSE`, `STATUS` | Claims on contracts | | Only `STATUS = 'PAID'` counts |
