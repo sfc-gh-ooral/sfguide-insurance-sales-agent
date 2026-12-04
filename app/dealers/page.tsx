@@ -85,7 +85,30 @@ export default function DealersPage() {
       {error && <ErrorNote message={error} />}
       {!data && !error && <Loading />}
       {data && tab === 'all' && (
-        <Card className="overflow-x-auto p-0">
+        <Card className="p-0">
+          {/* Phones: one block per dealer so every measure is visible without horizontal scroll. */}
+          <ul className="divide-y divide-line md:hidden">
+            {rows.slice(0, 150).map((r) => (
+              <li key={r.id}>
+                <Link href={`/dealer?id=${r.id}`} className="block px-4 py-3 hover:bg-surface-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-medium text-ink">{r.name}</div>
+                      <div className="text-[11px] text-muted">{r.state} · {r.tier}{r.group !== 'Independent' ? ` · ${r.group}` : ''}</div>
+                    </div>
+                    <Sparkline values={r.spark} down={(yoy(r.contracts.ttm, r.contracts.prior) ?? 0) < -0.1} className="shrink-0" />
+                  </div>
+                  <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+                    <div><dt className="text-[11px] uppercase tracking-wide text-muted">Contracts</dt><dd className="tabular text-ink-2">{fmtNum(r.contracts.ttm)} <Delta value={yoy(r.contracts.ttm, r.contracts.prior)} /></dd></div>
+                    <div><dt className="text-[11px] uppercase tracking-wide text-muted">Premium</dt><dd className="tabular text-ink-2">{fmtUsd(r.premium)}</dd></div>
+                    <div><dt className="text-[11px] uppercase tracking-wide text-muted">Attach</dt><dd className="tabular text-ink-2">{fmtPct(r.attachRate)}</dd></div>
+                    <div><dt className="text-[11px] uppercase tracking-wide text-muted">Loss ratio</dt><dd className={cn('tabular', (r.lossRatio ?? 0) > 0.8 ? 'font-semibold text-negative' : 'text-ink-2')}>{fmtPct(r.lossRatio)}</dd></div>
+                  </dl>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[860px] text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-muted [&>th]:px-4 [&>th]:pt-4">
@@ -117,6 +140,7 @@ export default function DealersPage() {
               ))}
             </tbody>
           </table>
+          </div>
           {rows.length > 150 && <p className="border-t border-line px-4 py-2 text-xs text-muted">Showing 150 of {rows.length}. Filter or search to narrow down.</p>}
         </Card>
       )}
@@ -131,7 +155,7 @@ export default function DealersPage() {
                   const max = Math.max(...list.map((x) => Math.abs(x.change)));
                   return (
                     <li key={r.id}>
-                      <Link href={`/dealer?id=${r.id}`} className="grid grid-cols-[1.25rem_1fr_6rem_4.5rem] items-center gap-2 rounded-md px-1 py-1.5 text-sm hover:bg-surface-2">
+                      <Link href={`/dealer?id=${r.id}`} className="grid grid-cols-[1.25rem_1fr_3rem_4rem] items-center sm:grid-cols-[1.25rem_1fr_6rem_4.5rem] gap-2 rounded-md px-1 py-1.5 text-sm hover:bg-surface-2">
                         <span className="text-xs text-muted">{i + 1}</span>
                         <span className="truncate text-ink">{r.name} <span className="text-[11px] text-muted">{r.state}</span></span>
                         <span className="h-2 rounded-full bg-surface-2"><span className="block h-2 rounded-full" style={{ width: `${(Math.abs(r.change) / max) * 100}%`, background: r.change < 0 ? 'var(--negative)' : 'var(--positive)' }} /></span>
