@@ -46,7 +46,16 @@ function DealerDetailView() {
 
   const d = data.dealer;
   const totals = data.productMix.reduce((s, p) => ({ ttm: s.ttm + p.contracts.ttm, prior: s.prior + p.contracts.prior, prem: s.prem + p.premium.ttm }), { ttm: 0, prior: 0, prem: 0 });
-  const decomp = data.decomposition.filter((x) => x.ttm.premium + x.prior.premium > 0);
+  const decomp = data.decomposition.filter((x) => x.ttm.premium + x.prior.premium > 0).map((x) => {
+    const fr = x.prior.frequency && x.ttm.frequency ? x.ttm.frequency / x.prior.frequency - 1 : null;
+    const sv = x.prior.severity && x.ttm.severity ? x.ttm.severity / x.prior.severity - 1 : null;
+    const lrUp = (x.ttm.lossRatio ?? 0) - (x.prior.lossRatio ?? 0);
+    const driver = Math.abs(lrUp) < 0.05 || fr === null || sv === null ? 'Stable' : Math.abs(sv) > Math.abs(fr) ? 'Severity' : 'Frequency';
+    return { ...x, fr, sv, lrUp, driver };
+  });
+  const driverChip = (x: (typeof decomp)[number]) => (
+    <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', x.driver === 'Stable' ? 'bg-surface-2 text-muted' : x.lrUp > 0 ? 'bg-negative/10 text-negative' : 'bg-positive/10 text-positive')}>{x.driver}</span>
+  );
   const generate = async () => {
     setBriefLoading(true); setBriefError(null); setSaved(false);
     try { const r = await api.brief({ persona }, id); setBrief(r.data); setBriefMs(r.ms); } catch (e) { setBriefError((e as Error).message); } finally { setBriefLoading(false); }
@@ -78,15 +87,25 @@ function DealerDetailView() {
         <div className="min-w-0 space-y-6 xl:col-span-2">
           <Card>
             <CardHeader title="Loss ratio decomposition" subtitle="Loss ratio ≈ frequency (claims per contract) × severity (avg paid claim) ÷ avg premium. This year vs last year." right={<PoweredBy label="Semantic View" />} />
-            <div className="overflow-x-auto">
+            {/* Phones: one block per product so frequency, severity and driver stay visible. */}
+            <ul className="divide-y divide-line md:hidden">
+              {decomp.map((x) => (
+                <li key={x.product} className="py-3">
+                  <div className="flex items-center justify-between gap-2"><span className="font-medium text-ink">{x.productName}</span>{driverChip(x)}</div>
+                  <dl className="mt-2 grid grid-cols-3 gap-3 text-sm">
+                    <div><dt className="text-[11px] uppercase tracking-wide text-muted">Loss ratio</dt><dd className="tabular"><span className={cn((x.ttm.lossRatio ?? 0) > 0.8 ? 'font-semibold text-negative' : 'text-ink')}>{fmtPct(x.ttm.lossRatio)}</span><div className="text-[11px] text-muted">was {fmtPct(x.prior.lossRatio)}</div></dd></div>
+                    <div><dt className="text-[11px] uppercase tracking-wide text-muted">Frequency</dt><dd className="tabular text-ink-2">{fmtPct(x.ttm.frequency)}<div><Delta value={x.fr} goodWhenUp={false} /></div></dd></div>
+                    <div><dt className="text-[11px] uppercase tracking-wide text-muted">Severity</dt><dd className="tabular text-ink-2">{fmtUsd(x.ttm.severity)}<div><Delta value={x.sv} goodWhenUp={false} /></div></dd></div>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[560px] text-sm">
                 <thead><tr className="text-left text-[11px] uppercase tracking-wide text-muted"><th className="pb-2">Product</th><th className="pb-2 text-right">Loss ratio</th><th className="pb-2 text-right">Frequency</th><th className="pb-2 text-right">Severity</th><th className="pb-2 text-right">Driver</th></tr></thead>
                 <tbody>
                   {decomp.map((x) => {
-                    const fr = x.prior.frequency && x.ttm.frequency ? x.ttm.frequency / x.prior.frequency - 1 : null;
-                    const sv = x.prior.severity && x.ttm.severity ? x.ttm.severity / x.prior.severity - 1 : null;
-                    const lrUp = (x.ttm.lossRatio ?? 0) - (x.prior.lossRatio ?? 0);
-                    const driver = Math.abs(lrUp) < 0.05 || fr === null || sv === null ? 'Stable' : Math.abs(sv) > Math.abs(fr) ? 'Severity' : 'Frequency';
+                    const { fr, sv } = x;
                     return (
                       <tr key={x.product} className="border-t border-line align-top">
                         <td className="py-2.5 font-medium text-ink">{x.productName}</td>
@@ -94,7 +113,7 @@ function DealerDetailView() {
                         <td className="py-2.5 text-right tabular text-ink-2">{fmtPct(x.ttm.frequency)}<div><Delta value={fr} goodWhenUp={false} /></div></td>
                         <td className="py-2.5 text-right tabular text-ink-2">{fmtUsd(x.ttm.severity)}<div><Delta value={sv} goodWhenUp={false} /></div></td>
                         <td className="py-2.5 text-right">
-                          <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', driver === 'Stable' ? 'bg-surface-2 text-muted' : lrUp > 0 ? 'bg-negative/10 text-negative' : 'bg-positive/10 text-positive')}>{driver}</span>
+                          {driverChip(x)}
                         </td>
                       </tr>
                     );

@@ -9,9 +9,11 @@ export default function ChartView({ chart, height = 240 }: { chart: Chart; heigh
   const f = fmt(chart.format);
   const isMonth = /^\d{4}-\d{2}/.test(String(chart.data[0]?.[chart.xKey] ?? ''));
   const xFmt = (v: string) => (isMonth ? monthLabel(v) : v.length > 16 ? `${v.slice(0, 15)}…` : v);
+  // Rotated category labels hang left of their bar; the extra left margin keeps the first one inside the chart.
+  const rotated = chart.kind === 'bar' && chart.data.length > 4;
   const common = {
     data: chart.data,
-    margin: { top: 8, right: 12, left: 4, bottom: chart.kind === 'bar' && chart.data.length > 4 ? 48 : 8 },
+    margin: { top: 8, right: 12, left: rotated ? 32 : 4, bottom: rotated ? 56 : 8 },
   };
   return (
     <figure aria-label={chart.yLabel}>

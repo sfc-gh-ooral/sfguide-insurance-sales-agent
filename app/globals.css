@@ -8,10 +8,10 @@
   --border: #dde3ea;
   --text: #13202e;
   --text-2: #4a5a6b;
-  --muted: #6b7a8b;
-  --accent: #1a6ce7;
+  --muted: #5c6978;
+  --accent: #1761d0;
   --accent-soft: #e6f0fd;
-  --positive: #0f8a5f;
+  --positive: #0d7752;
   --negative: #c9342c;
   --warning: #b26a00;
   --ai: #7044c4;
@@ -74,6 +74,8 @@ body {
 }
 .tabular { font-variant-numeric: tabular-nums; }
 .recharts-cartesian-axis-tick-value { fill: var(--muted); font-size: 11px; }
+/* Legend labels inherit the series colour, which is too light for text; the swatch keeps the colour. */
+.recharts-legend-item-text { color: var(--text-2) !important; }
 .recharts-tooltip-wrapper .recharts-default-tooltip {
   background: var(--surface) !important; border: 1px solid var(--border) !important; border-radius: 8px; color: var(--text);
 }
@@ -108,8 +110,8 @@ body {
     var(--bg);
   background-attachment: fixed;
 }
-.brand-gradient { background: linear-gradient(135deg, var(--brand-1), var(--brand-2) 55%, var(--brand-3)); }
-.ai-gradient { background: linear-gradient(135deg, var(--brand-ai-1), var(--brand-ai-2)); }
+.brand-gradient { background: linear-gradient(135deg, #127ea6, var(--brand-2) 55%, var(--brand-3)); }
+.ai-gradient { background: linear-gradient(135deg, var(--brand-ai-1), #127ea6); }
 .brand-text { background: linear-gradient(90deg, var(--brand-2), var(--brand-1)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .sidebar-brand { background: linear-gradient(180deg, #0b2a4a, #0d1f33 60%, #0a1726); color: #e8f1fa; }
 .card-elev { box-shadow: var(--shadow-card); }
