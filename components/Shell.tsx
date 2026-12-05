@@ -102,7 +102,7 @@ function ModeSwitch() {
         {opt('live', 'Live', Database)}
       </div>
       {help && (
-        <div role="dialog" aria-label="Set up Live mode" className="fade-up absolute right-0 top-11 z-30 w-[min(92vw,380px)] rounded-xl border border-line bg-surface p-4 text-xs text-ink-2 shadow-2xl">
+        <div role="dialog" aria-label="Set up Live mode" className="fade-up fixed inset-x-3 top-16 z-30 md:absolute md:inset-x-auto md:right-0 md:top-11 md:w-[min(92vw,380px)] rounded-xl border border-line bg-surface p-4 text-xs text-ink-2 shadow-2xl">
           <button onClick={() => setHelp(false)} aria-label="Close" className="absolute right-2 top-2 rounded p-1 text-muted hover:text-ink"><X className="h-3.5 w-3.5" /></button>
           <div className="mb-1 text-sm font-semibold text-ink">Live mode runs in your Snowflake account</div>
           {HOSTED_EXAMPLE ? (
