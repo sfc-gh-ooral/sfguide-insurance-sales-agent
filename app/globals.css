@@ -8,10 +8,10 @@
   --border: #dde3ea;
   --text: #13202e;
   --text-2: #4a5a6b;
-  --muted: #6b7a8b;
-  --accent: #1a6ce7;
+  --muted: #5c6978;
+  --accent: #1761d0;
   --accent-soft: #e6f0fd;
-  --positive: #0f8a5f;
+  --positive: #0d7752;
   --negative: #c9342c;
   --warning: #b26a00;
   --ai: #7044c4;
@@ -74,6 +74,8 @@ body {
 }
 .tabular { font-variant-numeric: tabular-nums; }
 .recharts-cartesian-axis-tick-value { fill: var(--muted); font-size: 11px; }
+/* Legend labels inherit the series colour, which is too light for text; the swatch keeps the colour. */
+.recharts-legend-item-text { color: var(--text-2) !important; }
 .recharts-tooltip-wrapper .recharts-default-tooltip {
   background: var(--surface) !important; border: 1px solid var(--border) !important; border-radius: 8px; color: var(--text);
 }

@@ -7,6 +7,7 @@ import { HOSTED_EXAMPLE } from '@/lib/hosted';
 import { PERSONAS } from '@/lib/sales-data';
 import { cn } from '@/lib/utils';
 import { useAppState } from './AppState';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 
 const NAV = [
   { href: '/', label: 'Territory overview', icon: LineChart },
@@ -85,6 +86,7 @@ const LIVE_GUIDE = 'https://github.com/sfc-gh-ooral/sfguide-insurance-sales-agen
 function ModeSwitch() {
   const { preferred, setPreferred, configured } = useAppState();
   const [help, setHelp] = useState(false);
+  useDialogKeys(help, () => setHelp(false));
   const pickLive = () => (configured ? setPreferred('live') : setHelp(true));
   const opt = (m: 'sample' | 'live', label: string, Icon: typeof Database) => (
     <button role="radio" aria-checked={preferred === m} onClick={() => (m === 'live' ? pickLive() : setPreferred('sample'))}
