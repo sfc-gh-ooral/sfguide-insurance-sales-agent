@@ -170,6 +170,8 @@ SELECT m.STATE, m.REGION, m.PRODUCT_CODE, m.MONTH,
 FROM MARKET_BENCHMARKS m
 LEFT JOIN (SELECT dpm.*, d.STATE FROM DEALER_PRODUCT_MONTHLY dpm JOIN DEALERS d ON d.DEALER_ID = dpm.DEALER_ID) dp
   ON dp.STATE = m.STATE AND dp.PRODUCT_CODE = m.PRODUCT_CODE AND dp.MONTH = m.MONTH
+-- Row access policy on DEALERS applies here: a rep sees only states where they have dealers.
+WHERE EXISTS (SELECT 1 FROM DEALERS d WHERE d.STATE = m.STATE)
 GROUP BY 1, 2, 3, 4, 5;
 
 -- ---------------------------------------------------------------------------
