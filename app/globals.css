@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../data";
+@source not "../docs";
 
 /* Light and dark palettes; the app follows the reader's system setting. */
 :root {
