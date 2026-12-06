@@ -51,7 +51,7 @@ flowchart LR
 | `AI_COMPLETE` | Visit prep brief on Dealer detail, from the dealer's numbers |
 | `METRIC_DEFINITIONS` table | The shared definitions behind the "Matches BI report" link |
 
-**Governance lives in Snowflake, not the app.** `TERRITORY_POLICY` passes every row unless `INSURANCE_SALES_REP_ROLE` is in the session; then it passes only territories mapped to that role in `TERRITORY_ACCESS`. All three views join `DEALERS`, so the policy carries through to the semantic view, the agent, and the brief. `MARKET_SHARE_MONTHLY` left-joins dealers, so a rep still sees total market units for every state, with our units counted only for their own dealers. The app opens one connection per persona role. Neither role owns anything, and every user-supplied value is a bind variable. The agent explains data; it never takes action, and pinned insights stay in the browser.
+**Governance lives in Snowflake, not the app.** `TERRITORY_POLICY` passes every row unless `INSURANCE_SALES_REP_ROLE` is in the session; then it passes only territories mapped to that role in `TERRITORY_ACCESS`. All three views join `DEALERS`, so the policy carries through to the semantic view, the agent, and the brief. `MARKET_SHARE_MONTHLY` left-joins dealers but keeps only states where the role can see at least one dealer, so a rep sees market units only for states in their territory. The app opens one connection per persona role. Neither role owns anything, and every user-supplied value is a bind variable. The agent explains data; it never takes action, and pinned insights stay in the browser.
 
 **Periods are fixed.** "This year" (`TTM`) is Dec 2025 to Nov 2026 and "last year" (`PRIOR_TTM`) is Dec 2024 to Nov 2025, set in the views' `PERIOD` column. Year-over-year deltas compare the two.
 
@@ -106,6 +106,6 @@ Open the cloned repository in Cortex Code and work through these phases. Each en
 ## Validate
 
 - **Reconcile.** Compare written premium, contracts sold, attach rate, and loss ratio by region with your BI report for the same twelve months. Investigate any difference before going further.
-- **Check the guardrails.** As each rep role, ask the agent and open screens for a dealer, state, and region outside the territory. Each should return nothing, except market totals from `MARKET_SHARE_MONTHLY`.
+- **Check the guardrails.** As each rep role, ask the agent and open screens for a dealer, state, and region outside the territory. Each should return nothing.
 - **Evaluate the agent.** Run the semantic view evaluation on your verified queries and read every generated SQL statement you can't match automatically.
 - **Review the limitations.** Read the README's Known limitations and decide which ones matter for your rollout.
